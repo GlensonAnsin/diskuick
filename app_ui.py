@@ -665,7 +665,7 @@ class MainWindow(ctk.CTkToplevel):
             bar.set(used)
             bar.pack(fill="x", padx=16, pady=(4, 0))
             ctk.CTkLabel(self.h_box, text=T("{free} GB free of {total} GB").format(
-                free=f"{info['free'] / 1e9:.0f}", total=f"{info['total'] / 1e9:.0f}"),
+                free=f"{info['free'] // sysutil.GB}", total=f"{info['total'] // sysutil.GB}"),
                 font=(FONT, 11), text_color=MUTED, anchor="w").pack(fill="x", padx=16, pady=(2, 6))
         for lv, msg in health_mod.health_tips(info):
             level_line(self.h_box, lv, T(msg))

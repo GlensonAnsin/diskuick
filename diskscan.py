@@ -5,6 +5,7 @@ files of at least BIG_FILE bytes get their own node; the rest of a folder's file
 "[N files]" node.
 """
 import colorsys
+import math
 import os
 import queue
 import threading
@@ -32,10 +33,13 @@ class Node:
 
 
 def fmt_size(n: float) -> str:
+    """Sizes the way Windows Explorer shows them: 1 KB = 1024 bytes, cut (not rounded) to the digits shown."""
     for unit in ("B", "KB", "MB", "GB", "TB"):
-        if n < 1000 or unit == "TB":
-            return f"{n:.0f} {unit}" if unit == "B" else (f"{n:.1f} {unit}" if n < 100 else f"{n:.0f} {unit}")
-        n /= 1000
+        if n < 1024 or unit == "TB":
+            if unit == "B":
+                return f"{n:.0f} B"
+            return f"{math.floor(n * 10) / 10:.1f} {unit}" if n < 100 else f"{math.floor(n):.0f} {unit}"
+        n /= 1024
     return f"{n:.0f} TB"
 
 

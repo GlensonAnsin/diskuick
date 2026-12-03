@@ -106,6 +106,9 @@ def visible_window_exes() -> list[str]:
     return sorted(names - HIDDEN_EXES)
 
 
+GB = 1024 ** 3      # Windows Explorer's "GB"
+
+
 def drive_choices() -> dict[str, str]:
     """{display text: letter} for fixed/removable drives, e.g. 'E:  ·  Games  ·  465 GB'."""
     out, mask = {}, _k32.GetLogicalDrives()
@@ -121,6 +124,6 @@ def drive_choices() -> dict[str, str]:
         _k32.GetDiskFreeSpaceExW(root, None, ctypes.byref(total), None)
         parts = [f"{letter}:", buf.value or "Local Disk"]
         if total.value:
-            parts.append(f"{total.value / 1e9:.0f} GB")
+            parts.append(f"{total.value // GB} GB")
         out["  ·  ".join(parts)] = letter
     return out

@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import cleanup
 import diskscan
+import sysutil
 
 
 def write(path, size):
@@ -89,9 +90,16 @@ class ScanTests(unittest.TestCase):
 
     def test_fmt_size(self):
         self.assertEqual(diskscan.fmt_size(0), "0 B")
-        self.assertEqual(diskscan.fmt_size(1500), "1.5 KB")
-        self.assertEqual(diskscan.fmt_size(45_800_000_000), "45.8 GB")
-        self.assertEqual(diskscan.fmt_size(250_000_000), "250 MB")
+        self.assertEqual(diskscan.fmt_size(1536), "1.5 KB")
+        self.assertEqual(diskscan.fmt_size(int(45.85 * 1024 ** 3)), "45.8 GB")
+        self.assertEqual(diskscan.fmt_size(250 * 1024 ** 2), "250 MB")
+
+    def test_sizes_match_windows_explorer(self):
+        # A "512 GB" drive: Explorer shows 476 GB total (cut, not rounded) and 177 GB free.
+        self.assertEqual(diskscan.fmt_size(512_110_190_592), "476 GB")
+        self.assertEqual(diskscan.fmt_size(int(177.9 * 1024 ** 3)), "177 GB")
+        self.assertEqual(diskscan.fmt_size(1023), "1023 B")
+        self.assertEqual(sysutil.GB, 1024 ** 3)
 
 
 class TreemapTests(unittest.TestCase):
