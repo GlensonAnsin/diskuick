@@ -7,14 +7,15 @@
 ### Keep your game drive awake, so your games stop stuttering.
 
 A tiny Windows tray app that gives your SSD a gentle, read-only nudge while you play,<br>
-so it never falls asleep right when a game needs data.
+so it never falls asleep right when a game needs data.<br>
+Also: a disk space analyzer, safe cleanup, and a **Recover** tab for deleted files and lost partitions.
 
 <br>
 
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)](#)
 [![Python](https://img.shields.io/badge/built%20with-Python%203.12-3776AB?style=flat-square&logo=python&logoColor=white)](#)
 [![Release](https://img.shields.io/github/v/release/GlensonAnsin/diskuick?style=flat-square&color=2ECC71&label=release)](https://github.com/GlensonAnsin/diskuick/releases/latest)
-[![Read only](https://img.shields.io/badge/disk%20access-read--only-2ECC71?style=flat-square)](#-faq)
+[![Read only](https://img.shields.io/badge/disk%20scans-read--only-2ECC71?style=flat-square)](#-faq)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
 <br>
@@ -109,6 +110,7 @@ the cache). It never touches your game files, and it only looks at the *names* o
 - 15 languages: English, Filipino, Spanish, French, German, Portuguese (Brazil), Italian, Russian, Chinese (Simplified), Japanese, Korean, Indonesian, Turkish, Vietnamese and Hindi
 - Optional on-screen **latency overlay** (can also show CPU, GPU load and FPS), `Ctrl+Alt+O` to toggle it
 - **Disk tab**: a WizTree-style space analyzer (folder tree, colour treemap, file types), a safe **disk cleanup** for temp files, caches and crash reports, and a restorable "move to Recycle Bin" for anything big you find
+- **Recover tab**: undelete files (like Recuva), deep-scan by file type, and find and restore lost partitions (like DiskGenius). [Details below](#-recover-tab-deleted-files-and-lost-partitions)
 - One-click **updates**, checksum-verified
 - Installer, portable build, start with Windows
 
@@ -125,6 +127,62 @@ the cache). It never touches your game files, and it only looks at the *names* o
 | **Heavy** | Continuous, non-stop reads | Last resort. Strongest, but the drive is always busy |
 
 <br>
+
+## 🛟 Recover tab: deleted files and lost partitions
+
+Open the **Recover** tab (run Diskuick as administrator, because reading a raw disk needs it), pick a drive or a
+whole disk, choose what to look for and press **Scan**. The tab is translated into all 15 languages.
+
+| Mode | Use it for | What you get |
+|---|---|---|
+| **Deleted files** | Files you deleted from an **NTFS** drive | Names, folders, sizes and dates, plus a **condition** per file |
+| **Deep scan** | When the file table is gone, a quick-formatted drive, or **FAT / exFAT** drives | Files found by their contents, in the unused space. File names are not stored for these |
+| **Lost partitions** | A deleted partition, or a disk whose partition table was wiped | The missing partitions, which you can browse or restore |
+
+### Deleted files (like Recuva)
+- Lists every deleted file with its original folder, size and date. Tick **Also list files that still exist** to
+  include the rest of the drive.
+- Each file gets a **condition**: *Good* (nothing has been written over its space), *Partly overwritten*,
+  *Overwritten*, or *Not supported* (compressed or encrypted NTFS files).
+- Filter by name, show only files likely to be recoverable, select some or **Select all**, and **Recover
+  selected**. Files keep their folder structure, dates and are never overwritten (a name clash gets `(2)`).
+- If a file has already been zeroed (what an SSD leaves after TRIM), Diskuick says so instead of saving an empty file.
+
+### Deep scan (file carving)
+Reads the unused space of a drive (or the whole disk) and recognises files by their structure, working out where
+each one ends: **JPEG, PNG, GIF, BMP, PDF, Word/Excel/PowerPoint (docx/xlsx/pptx), ZIP/JAR/APK, ODT, MP4/MOV/M4A,
+WAV/AVI/WebP, SQLite, 7z and EXE/DLL**. On an NTFS drive it skips space that is still in use, so it lists
+deleted files only. Files come out as `carved_<n>_<offset>.<ext>`. A file stored in several pieces may come out
+damaged.
+
+### Lost partitions (like DiskGenius)
+- Reads the disk's **MBR or GPT** (including extended/logical partitions and the GPT backup copy) and shows what
+  the table already lists.
+- Searches for the boot sectors of **NTFS, FAT16/32, exFAT and ext2/3/4** partitions and cross-checks them: an
+  NTFS partition counts as confirmed when its file table is where the boot sector says. **Quick** mode looks where
+  partitions normally start; **Search every sector** also finds a partition whose first sector was wiped, by using
+  its backup boot sector.
+- **Browse files in it** opens a lost NTFS partition and lists its files, so you can copy data off without
+  touching the disk's layout.
+- **Restore partition** adds the selected partitions back to the table. It never changes anything inside a
+  partition and never removes or alters existing entries: the old sectors are saved first (in
+  `%USERPROFILE%\Diskuick recovered\partition backups`), the write is read back and verified, an
+  overlap or range error stops it before anything is written, and **Undo last restore** puts the old table back.
+  Windows may need a moment, or Disk Management > Rescan Disks, to show the partition.
+
+### Safety and honest limits
+- **Scanning only reads.** The only thing Recover ever writes to a disk is the partition table, and only when you
+  press **Restore partition** and confirm.
+- **Save to a different drive.** Diskuick refuses to save onto the drive it is recovering from, because that can
+  overwrite the data you want back. Stop using that drive until you are done.
+- **SSDs and TRIM:** Windows tells an SSD which blocks a deleted file used, and the drive usually erases them
+  within seconds to minutes. After that there is nothing to recover, with Diskuick or any other tool. Recovery works
+  best on hard disks, USB sticks, SD cards, and on very recently deleted files.
+- Not supported: compressed or encrypted NTFS files, BitLocker volumes, and disks with 4K sectors. Recovering the
+  boot partition of a disk Windows is running from should be done from another computer.
+- Test on a USB stick or an old drive first. Do not experiment with **Restore partition** on your system disk.
+
+---
 
 ## 🖼️ Screenshots
 
@@ -180,6 +238,32 @@ Yes. Diskuick **only reads**, and only from one small file it creates itself:
 modifies, scans or reads your game files, and it never injects into or inspects game processes, so it
 doesn't interact with anti-cheat. The optional overlay is a separate click-through window, not a hook, so
 it appears over windowed and borderless games but not exclusive fullscreen.
+
+The **Recover** tab also only reads your disks while it scans. The one exception is **Restore partition**, which writes the partition table only, after saving the old one and asking you to confirm ([details](#-recover-tab-deleted-files-and-lost-partitions)).
+
+</details>
+
+<details>
+<summary><b>🛟 Why did Recover find my files' names but they come out empty or damaged?</b></summary>
+
+<br>
+
+On an SSD, Windows sends TRIM when you delete a file and the drive wipes those blocks, usually within minutes.
+The file's name is still in the file table, but its data is zeros. Diskuick reports such files as already wiped. It
+works much better on hard disks, USB sticks and SD cards, and the sooner you scan after deleting, the better. A
+**Partly overwritten** or **Overwritten** condition means new files were written over the space.
+
+</details>
+
+<details>
+<summary><b>🧩 Can I recover a whole deleted partition?</b></summary>
+
+<br>
+
+Often, yes. Choose the **whole disk** (for example "Disk 1"), then **Lost partitions**. If it is not listed, try
+**Search every sector**. You can first **Browse files in it** to confirm it is the right one, then **Restore
+partition**. The old partition table is backed up and you can undo the restore. Do not write anything to the
+disk before restoring.
 
 </details>
 
@@ -302,6 +386,7 @@ set `DISKUICK_SIGN_PFX` / `DISKUICK_SIGN_PASSWORD` before building (needs `signt
 | `diskscan.py`, `mftscan.py`, `cleanup.py`, `disk_ui.py` | Disk analyzer (folder walk, NTFS file-table scan, treemap layout), safe cleanup categories, and the Disk tab |
 | `health.py`, `lagcheck.py`, `sysmon.py`, `netcheck.py` | Drive health, the "why am I lagging" analysis, GPU/disk-user sampling, optional ping |
 | `adaptive.py`, `alerts.py`, `gamemode.py`, `hotkeys.py` | Smart intensity, drive alerts, game mode, global shortcuts |
+| `rawdisk.py`, `undelete.py`, `carve.py`, `partscan.py`, `recover_ui.py`, `recover_text.py` | Recover tab: read-only raw disk access, NTFS undelete, file carving, partition-table reading / search / restore, and the tab itself |
 | `app_ui.py`, `widgets.py`, `overlay.py` | The window (CustomTkinter) and the optional overlay |
 | `diskuick_tray.py` | Entry point: tray icon, config, autostart, updates |
 | `updater.py` | Release check and checksum-verified one-click update |
@@ -336,6 +421,7 @@ set `DISKUICK_SIGN_PFX` / `DISKUICK_SIGN_PASSWORD` before building (needs `signt
 - **Overlay** doesn't show over exclusive-fullscreen games (for example Battlefield 3), because Windows draws nothing above them and Diskuick deliberately never injects into games. Switch the game to borderless or windowed (in BF3, press Alt+Enter) to see it.
 - **FPS counter** (optional) needs Diskuick to run as administrator, because Windows only lets administrators read frame events.
 - **Disk analyzer**: when Diskuick runs as administrator on an NTFS drive it reads the file table (MFT) directly, which also sees protected folders and counts hard-linked files once; any problem falls back to a normal multi-threaded folder walk. On a fast SSD both take roughly 10-20 seconds for ~1 million files; the file table pays off more on slower or busy drives. Without admin rights, protected folders are skipped. **Disk cleanup** only removes fixed categories (temp files, caches, crash dumps, Recycle Bin). The analyzer can move one chosen file or folder to the Recycle Bin (restorable); Windows folders, drive roots and user profiles are refused.
+- **Recover** works from raw disk reads, so it needs administrator rights. After TRIM, an SSD has usually erased deleted data. Compressed/encrypted NTFS files, BitLocker volumes and 4K-sector disks are not supported, and carved files stored in pieces may be damaged. It has been tested on synthetic disk images, so try it on a spare drive before relying on it.
 - **Game mode** only asks windows to close, so programs that live in the tray or ignore the request stay open.
 - **Translations** are best-effort and would benefit from native speakers' review (`i18n_*.py`).
 

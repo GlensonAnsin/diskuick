@@ -24,11 +24,12 @@ EXTRA = ["Light", "Balanced", "Heavy", "Active", "Waiting", "Off", "Disabled", "
 
 
 def ui_strings():
-    out = set(EXTRA)
+    import recover_text
+    out = set(EXTRA) | set(recover_text.DYNAMIC)
     import cleanup
     for c in cleanup.categories():   # category names reach T() through variables
         out.update((c.title, c.hint))
-    for f in ("app_ui.py", "widgets.py", "diskuick_tray.py", "disk_ui.py"):
+    for f in ("app_ui.py", "widgets.py", "diskuick_tray.py", "disk_ui.py", "recover_ui.py"):
         with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
             tree = ast.parse(fh.read())
         for n in ast.walk(tree):

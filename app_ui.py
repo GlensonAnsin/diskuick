@@ -11,6 +11,7 @@ from PIL import ImageTk
 import config
 import diskuick as dk
 from disk_ui import DiskTab
+from recover_ui import RecoverTab
 import gamemode
 import games as games_mod
 import health as health_mod
@@ -28,7 +29,7 @@ from widgets import (ACCENT, ACCENT_HOVER, BG, BORDER, CARD, DANGER, FIELD, FONT
                      btn_primary, btn_secondary, card, level_line, option_menu, segmented,
                      switch_row)
 
-TAB_KEYS = ["dashboard", "games", "tools", "disk", "settings"]
+TAB_KEYS = ["dashboard", "games", "tools", "disk", "recover", "settings"]
 PATTERN_LABELS = [("random", "Light"), ("seq", "Balanced"), ("heavy", "Heavy")]
 PATTERN_DESC = {
     "random": "Tiny random reads, about 10 per second. Least overhead - try this first.",
@@ -76,7 +77,7 @@ class MainWindow(ctk.CTkToplevel):
         self._build_header()
         self.banner = None
 
-        self.tab_names = [T("Dashboard"), T("Games"), T("Tools"), T("Disk"), T("Settings")]
+        self.tab_names = [T("Dashboard"), T("Games"), T("Tools"), T("Disk"), T("Recover"), T("Settings")]
         self.tabs = ctk.CTkTabview(
             self, fg_color="transparent", corner_radius=14, command=self._on_tab,
             segmented_button_fg_color=FIELD, segmented_button_selected_color=ACCENT,
@@ -91,7 +92,8 @@ class MainWindow(ctk.CTkToplevel):
         self._build_games(self._scroll(frames[1]))
         self._build_tools(self._scroll(frames[2]))
         self.disk = DiskTab(self, self._scroll(frames[3]))
-        self._build_settings(self._scroll(frames[4]))
+        self.recover = RecoverTab(self, self._scroll(frames[4]))
+        self._build_settings(self._scroll(frames[5]))
         if tab:
             self.tabs.set(self.tab_names[TAB_KEYS.index(tab)])
         self._pump()
@@ -160,6 +162,7 @@ class MainWindow(ctk.CTkToplevel):
         self._tune_cancel.set()
         self._lag_cancel.set()
         self.disk.cancel()
+        self.recover.cancel()
         self.destroy()
 
     def current_key(self) -> str:
