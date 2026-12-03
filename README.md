@@ -110,7 +110,7 @@ the cache). It never touches your game files, and it only looks at the *names* o
 - 15 languages: English, Filipino, Spanish, French, German, Portuguese (Brazil), Italian, Russian, Chinese (Simplified), Japanese, Korean, Indonesian, Turkish, Vietnamese and Hindi
 - Optional on-screen **latency overlay** (can also show CPU, GPU load and FPS), `Ctrl+Alt+O` to toggle it
 - **Disk tab**: a WizTree-style space analyzer (folder tree, colour treemap, file types), a safe **disk cleanup** for temp files, caches and crash reports, and a restorable "move to Recycle Bin" for anything big you find
-- **Recover tab**: undelete files (like Recuva), deep-scan by file type, and find and restore lost partitions (like DiskGenius). [Details below](#-recover-tab-deleted-files-and-lost-partitions)
+- **Recover tab**: undelete files, deep-scan by file type, and find and restore lost partitions. [Details below](#-recover-tab-deleted-files-and-lost-partitions)
 - One-click **updates**, checksum-verified
 - Installer, portable build, start with Windows
 
@@ -139,7 +139,7 @@ whole disk, choose what to look for and press **Scan**. The tab is translated in
 | **Deep scan** | When the file table is gone, a quick-formatted drive, or **FAT / exFAT** drives | Files found by their contents, in the unused space. File names are not stored for these |
 | **Lost partitions** | A deleted partition, or a disk whose partition table was wiped | The missing partitions, which you can browse or restore |
 
-### Deleted files (like Recuva)
+### Deleted files
 - Lists every deleted file with its original folder, size and date. Tick **Also list files that still exist** to
   include the rest of the drive.
 - Each file gets a **condition**: *Good* (nothing has been written over its space), *Partly overwritten*,
@@ -155,7 +155,7 @@ WAV/AVI/WebP, SQLite, 7z and EXE/DLL**. On an NTFS drive it skips space that is 
 deleted files only. Files come out as `carved_<n>_<offset>.<ext>`. A file stored in several pieces may come out
 damaged.
 
-### Lost partitions (like DiskGenius)
+### Lost partitions
 - Reads the disk's **MBR or GPT** (including extended/logical partitions and the GPT backup copy) and shows what
   the table already lists.
 - Searches for the boot sectors of **NTFS, FAT16/32, exFAT and ext2/3/4** partitions and cross-checks them: an
