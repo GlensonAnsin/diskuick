@@ -45,13 +45,16 @@ def _autostart_cmd() -> str:
     return f'"{pyw}" "{os.path.abspath(__file__)}"'
 
 
-def autostart_enabled() -> bool:
+def _autostart_value():
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
-            winreg.QueryValueEx(k, APP)
-            return True
+            return winreg.QueryValueEx(k, APP)[0]
     except OSError:
-        return False
+        return None
+
+
+def autostart_enabled() -> bool:
+    return _autostart_value() is not None
 
 
 def set_autostart(on: bool):
@@ -75,6 +78,7 @@ class App:
     def __init__(self):
         self.cfg, existed = config.load()
         self.first_run = not existed
+        self._heal_autostart()
         i18n.set_lang(self.cfg["language"])
         ctk.set_appearance_mode(self.cfg["theme"])
         self.stats = Stats()
@@ -99,9 +103,24 @@ class App:
     def autostart_enabled(self) -> bool:
         return autostart_enabled()
 
+    def _heal_autostart(self):
+        """Keeps the Run entry in step with what the user chose, so an update or a cleaner can't silently drop it."""
+        want = self.cfg.get("autostart")
+        try:
+            if want is None:
+                if autostart_enabled():
+                    self.cfg["autostart"] = True
+                    config.save(self.cfg)
+            elif want and (not autostart_enabled() or _autostart_value() != _autostart_cmd()):
+                set_autostart(True)
+        except OSError:
+            pass
+
     def set_autostart(self, on: bool):
         try:
             set_autostart(on)
+            self.cfg["autostart"] = bool(on)
+            config.save(self.cfg)
         except OSError as e:
             self.ui(lambda: messagebox.showerror(APP, f"{T('Could not change startup setting')}:\n{e}"))
 

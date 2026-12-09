@@ -30,6 +30,7 @@ DEFAULTS = {
     "net_host": "",             # optional host[:port] for the network check; empty = off
     "game_close": [],            # programs to close politely while a game runs (exe names)
     "game_restore": True,        # reopen those programs when the game closes
+    "autostart": None,           # start with Windows; None = not decided (then the Run entry is trusted)
 }
 
 
@@ -78,7 +79,7 @@ def migrate(raw: dict) -> dict:
 def load(path: str = CFG_PATH):
     """Returns (config, existed)."""
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             return migrate(json.load(f)), True
     except (OSError, ValueError):
         return migrate({}), False

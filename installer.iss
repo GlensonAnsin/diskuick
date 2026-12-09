@@ -40,7 +40,7 @@ Name: "{autoprograms}\Diskuick"; Filename: "{app}\Diskuick.exe"
 Name: "{autodesktop}\Diskuick"; Filename: "{app}\Diskuick.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Diskuick"; ValueData: """{app}\Diskuick.exe"""; Flags: uninsdeletevalue; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Diskuick"; ValueData: """{app}\Diskuick.exe"""; Flags: uninsdeletevalue; Check: WantStartup
 
 [Run]
 Filename: "{app}\Diskuick.exe"; Description: "Launch Diskuick"; Flags: nowait postinstall skipifsilent
@@ -110,6 +110,12 @@ begin
     Sleep(1500);  // let the PyInstaller launcher process release the exe as well
   end;
   StopRunningApp;  // manual upgrade while Diskuick is running: close it, then install
+end;
+
+// Selected in the wizard, or already on (an in-app update runs silently and must not drop the entry)
+function WantStartup: Boolean;
+begin
+  Result := WizardIsTaskSelected('startup') or RegValueExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Diskuick');
 end;
 
 function ShouldRelaunch: Boolean;
